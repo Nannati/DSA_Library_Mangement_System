@@ -9,9 +9,63 @@ void displayBookInfo(const Book& book);
 // Global declaration of bookList to make it accessible to the Stack class
 SinglyLinkedList bookList; 
 
-Menu::Menu() {}
+Menu::Menu() {
+    // Initialize mock data
+    initializeMockData();
+}
 
 Menu::~Menu() {}
+
+void Menu::initializeMockData() {
+    // Add mock users - staff and regular user
+    User staffUser("S001", "mahi", "mahi", "Staff");
+    User regularUser("U001", "mahi", "mahi", "User");
+    
+    users.push_back(staffUser);
+    users.push_back(regularUser);
+    
+    std::cout << "Mock users created:\n";
+    std::cout << "1. Staff User - ID: S001, Username: mahi, Password: mahi\n";
+    std::cout << "2. Regular User - ID: U001, Username: mahi, Password: mahi\n\n";
+    
+    // Add 5 mock books
+    Book book1(1, "The Great Gatsby", "F. Scott Fitzgerald", 180, "10-04-1925", 1, 1, "Classic"); // Foreign publisher (1)
+    Book book2(2, "To Kill a Mockingbird", "Harper Lee", 281, "11-07-1960", 0, 1, "Fiction");   // Local publisher (0)
+    Book book3(3, "Küçük Prens", "Antoine de Saint-Exupéry", 96, "06-04-1943", 0, 0, "Fantasy"); // Local publisher (0)
+    Book book4(4, "Sefiller", "Victor Hugo", 1463, "22-11-1862", 0, 0, "Historical Fiction");   // Local publisher (0)
+    Book book5(5, "1984", "George Orwell", 328, "08-06-1949", 1, 1, "Dystopian"); // Foreign publisher (1)
+    Book book6(6, "Gatsby", "F. Scott Fitzgerald", 180, "10-04-1925", 1, 1, "Classic"); // Foreign publisher (1)
+    Book book7(7, "Mockingbird", "Harper Lee", 281, "11-07-1960", 0, 1, "Fiction");   // Local publisher (0)
+    Book book8(8, "Küçük", "Antoine de Saint-Exupéry", 96, "06-04-1943", 0, 0, "Fantasy"); // Local publisher (0)
+    Book book9(9, "Les Misérables", "Victor Hugo", 1463, "22-11-1862", 1, 1, "Historical Fiction");   // Foreign publisher (1)
+    Book book10(10, "Animal Farm", "George Orwell", 112, "08-06-1945", 1, 1, "Dystopian"); // Foreign publisher (1)
+    
+    // Add books to the list
+    bookList.addBook(book1);
+    bookList.addBook(book2);
+    bookList.addBook(book3);
+    bookList.addBook(book4);
+    bookList.addBook(book5);
+    bookList.addBook(book6);
+    bookList.addBook(book7);
+    bookList.addBook(book8);
+    bookList.addBook(book9);
+    bookList.addBook(book10);
+    
+    // Also add books to the Tree for filtering operations
+    bookTree.insert(book1);
+    bookTree.insert(book2);
+    bookTree.insert(book3);
+    bookTree.insert(book4);
+    bookTree.insert(book5);
+    bookTree.insert(book6);
+    bookTree.insert(book7);
+    bookTree.insert(book8);
+    bookTree.insert(book9);
+    bookTree.insert(book10);
+    
+    std::cout << "10 mock books added to the library.\n";
+}
 
 void Menu::showMainMenu() {
     int choice = 0;
@@ -234,15 +288,13 @@ void Menu::bookManagementMenu() {
                 std::cout << "Enter publication date (DD-MM-YYYY): ";
                 std::getline(std::cin, publicationDate);
                 
-                std::cout << "Enter publisher type (1: Domestic, 2: Foreign): ";
-                if (!(std::cin >> publisherType) || publisherType < 1 || publisherType > 2) {
+                std::cout << "Enter publisher type (0: Local, 1: Foreign): ";
+                if (!(std::cin >> publisherType) || (publisherType != 0 && publisherType != 1)) {
                     std::cin.clear();
                     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                    std::cout << "Invalid publisher type. Using default (1: Domestic).\n";
-                    publisherType = 1;
+                    std::cout << "Invalid publisher type. Using default (0: Local).\n";
+                    publisherType = 0;
                 }
-                // Convert to 0-based index (1 -> 0, 2 -> 1)
-                publisherType--;
                 
                 std::cout << "Enter language (0: Turkish, 1: English): ";
                 if (!(std::cin >> language) || language < 0 || language > 1) {
@@ -289,15 +341,13 @@ void Menu::bookManagementMenu() {
                 std::cout << "Enter new publication date (DD-MM-YYYY): ";
                 std::getline(std::cin, newPublicationDate);
                 
-                std::cout << "Enter new publisher type (1: Domestic, 2: Foreign): ";
-                if (!(std::cin >> newPublisherType) || newPublisherType < 1 || newPublisherType > 2) {
+                std::cout << "Enter new publisher type (0: Local, 1: Foreign): ";
+                if (!(std::cin >> newPublisherType) || (newPublisherType != 0 && newPublisherType != 1)) {
                     std::cin.clear();
                     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                    std::cout << "Invalid publisher type. Using default (1: Domestic).\n";
-                    newPublisherType = 1;
+                    std::cout << "Invalid publisher type. Using default (0: Local).\n";
+                    newPublisherType = 0;
                 }
-                // Convert to 0-based index (1 -> 0, 2 -> 1)
-                newPublisherType--;
                 
                 std::cout << "Enter new language (0: Turkish, 1: English): ";
                 if (!(std::cin >> newLanguage) || newLanguage < 0 || newLanguage > 1) {
@@ -506,45 +556,41 @@ void Menu::reportsMenu() {
     int choice = 0;
     
     do {
-        std::cout << "\n+------------------------------------+\n";
-        std::cout << "| Reports (Circular LL)              |\n";
-        std::cout << "+------------------------------------+\n";
-        std::cout << "| 1. Transfer from Stack             |\n";
-        std::cout << "| 2. Generate Borrowed Books Report  |\n";
-        std::cout << "| 3. Generate Returned Books Report  |\n";
-        std::cout << "| 4. List Available Books            |\n";
-        std::cout << "| 5. Return to Staff Menu            |\n";
-        std::cout << "+------------------------------------+\n";
-        std::cout << "Enter your choice: ";
+        std::cout << "\n+-----------------------------------------------------------------------------------+\n";
+        std::cout << "| Reports (Circular LL)                                                            |\n";
+        std::cout << "+-----------------------------------------------------------------------------------+\n";
+        std::cout << "| 1. Generate report of borrowed books                                             |\n";
+        std::cout << "| 2. Generate report of returned books                                             |\n";
+        std::cout << "| 3. List accessible (not borrowed) books in library                               |\n";
+        std::cout << "| 4. Return to Staff Menu                                                          |\n";
+        std::cout << "+-----------------------------------------------------------------------------------+\n";
+        std::cout << "Enter your choice (1-4): ";
         std::cin >> choice;
         
         if (std::cin.fail()) {
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "Invalid input. Please enter a number.\n";
+            std::cout << "Invalid input. Please enter a number between 1 and 4.\n";
             continue;
         }
         
         switch (choice) {
             case 1:
-                reportList.transferFromStack(borrowStack);
+                reportList.generateBorrowedBooksReport(borrowStack);
                 break;
             case 2:
-                reportList.generateBorrowedBooksReport();
+                reportList.generateReturnedBooksReport(borrowStack);
                 break;
             case 3:
-                reportList.generateReturnedBooksReport();
+                reportList.listAvailableBooks(borrowStack);
                 break;
             case 4:
-                reportList.listAvailableBooks();
-                break;
-            case 5:
                 std::cout << "Returning to staff menu...\n";
                 break;
             default:
                 std::cout << "Invalid choice. Please try again.\n";
         }
-    } while (choice != 5);
+    } while (choice != 4);
 }
 
 void Menu::borrowAndReturnMenu() {
@@ -631,6 +677,10 @@ void Menu::borrowAndReturnMenu() {
 
 void Menu::requestManagementMenu() {
     int choice = 0;
+    int requestId;
+    int highestId = 0;
+    BookNode* current = nullptr;
+    Book* newBook = nullptr;
     
     do {
         std::cout << "\n+------------------------------------+\n";
@@ -650,8 +700,6 @@ void Menu::requestManagementMenu() {
             continue;
         }
         
-        int requestId;
-        
         switch (choice) {
             case 1:
                 requestQueue.displayAllRequests();
@@ -660,6 +708,24 @@ void Menu::requestManagementMenu() {
                 std::cout << "Enter request ID: ";
                 std::cin >> requestId;
                 requestQueue.fulfillBookRequest(requestId);
+                
+                // Add the newly created book to the tree
+                // Get the highest ID book (the one we just created)
+                highestId = 0;
+                current = bookList.getHead();
+                while (current != nullptr) {
+                    if (current->data.getId() > highestId) {
+                        highestId = current->data.getId();
+                    }
+                    current = current->next;
+                }
+                
+                // Find the book with the highest ID and add it to the tree
+                newBook = bookList.searchBookById(highestId);
+                if (newBook != nullptr) {
+                    bookTree.insert(*newBook);
+                    std::cout << "Book also added to the tree for filtering operations.\n";
+                }
                 break;
             case 3:
                 std::cout << "Returning to staff menu...\n";
@@ -736,15 +802,14 @@ void Menu::analyticsMenu() {
     int choice = 0;
     
     do {
-        std::cout << "\n+------------------------------------+\n";
-        std::cout << "| Analytics (Tree)                   |\n";
-        std::cout << "+------------------------------------+\n";
-        std::cout << "| 1. Report on Borrow Duration       |\n";
-        std::cout << "| 2. Report by Publication Year      |\n";
-        std::cout << "| 3. Report on Old Books with Long   |\n";
-        std::cout << "|    Borrow Duration                 |\n";
-        std::cout << "| 4. Return to Staff Menu            |\n";
-        std::cout << "+------------------------------------+\n";
+        std::cout << "\n+------------------------------------------------------------------------------+\n";
+        std::cout << "| Library Analytics Dashboard (Tree)                                           |\n";
+        std::cout << "+------------------------------------------------------------------------------+\n";
+        std::cout << "| 1. Borrow Duration Analysis - Track books by borrowing period               |\n";
+        std::cout << "| 2. Publication Year Analysis - Analyze books by publication date            |\n";
+        std::cout << "| 3. Historical Borrowing Analysis - Find old books with long borrow periods  |\n";
+        std::cout << "| 4. Return to Staff Menu                                                     |\n";
+        std::cout << "+------------------------------------------------------------------------------+\n";
         std::cout << "Enter your choice: ";
         std::cin >> choice;
         
@@ -755,19 +820,88 @@ void Menu::analyticsMenu() {
             continue;
         }
         
-        int threshold, year, days;
+        // Skip processing if user wants to return to menu
+        if (choice == 4) {
+            std::cout << "Returning to staff menu...\n";
+            break;
+        }
+        
+        int threshold, year, days, filterOption;
+        
+        // First add all borrowed books to the tree structure automatically
+        std::cout << "\nAutomatically adding borrowed and returned books to the tree structure...\n";
+        int addedCount = 0;
+        
+        // Add books from the stack to the tree
+        if (!borrowStack.isEmpty()) {
+            // We need to access the borrowed books in a different way
+            // Get all the books from the library that are currently borrowed
+            BookNode* current = bookList.getHead();
+            while (current != nullptr) {
+                if (!current->data.getIsAvailable()) {
+                    bookTree.insert(current->data);
+                    addedCount++;
+                }
+                current = current->next;
+            }
+        }
+        
+        // Also add returned books to the tree
+        for (const auto& book : borrowStack.getReturnedBooks()) {
+            bookTree.insert(book);
+            addedCount++;
+        }
+        
+        // Check if any books were added to the tree
+        if (addedCount == 0) {
+            std::cout << "No borrowed or returned books found to add to the tree.\n";
+            std::cout << "Returning to analytics menu. Please select another option.\n";
+            continue; // Skip the rest of this iteration and go back to menu
+        }
+        
+        std::cout << addedCount << " books added to the tree structure for analysis.\n\n";
         
         switch (choice) {
             case 1:
                 std::cout << "Enter threshold for days (default 30): ";
                 std::cin >> threshold;
-                bookTree.reportBorrowDuration(threshold);
+                
+                std::cout << "Select filter option:\n";
+                std::cout << "0. Show books borrowed for less than " << threshold << " days\n";
+                std::cout << "1. Show books borrowed for " << threshold << " days or more\n";
+                std::cout << "2. Show both categories\n";
+                std::cout << "Enter your choice (0-2): ";
+                std::cin >> filterOption;
+                
+                if (filterOption < 0 || filterOption > 2) {
+                    std::cout << "Invalid option. Showing both categories by default.\n";
+                    filterOption = 2;
+                }
+                
+                // Call the appropriate report function based on the filter option
+                bookTree.reportBorrowDuration(threshold, filterOption);
                 break;
+                
             case 2:
                 std::cout << "Enter publication year threshold (default 1950): ";
                 std::cin >> year;
-                bookTree.reportByPublicationYear(year);
+                
+                std::cout << "Select filter option:\n";
+                std::cout << "0. Show books published before " << year << "\n";
+                std::cout << "1. Show books published in or after " << year << "\n";
+                std::cout << "2. Show both categories\n";
+                std::cout << "Enter your choice (0-2): ";
+                std::cin >> filterOption;
+                
+                if (filterOption < 0 || filterOption > 2) {
+                    std::cout << "Invalid option. Showing both categories by default.\n";
+                    filterOption = 2;
+                }
+                
+                // Call the appropriate report function based on the filter option
+                bookTree.reportByPublicationYear(year, filterOption);
                 break;
+                
             case 3:
                 std::cout << "Enter publication year threshold (default 1950): ";
                 std::cin >> year;
@@ -775,9 +909,7 @@ void Menu::analyticsMenu() {
                 std::cin >> days;
                 bookTree.reportOldBooksLongBorrowDuration(year, days);
                 break;
-            case 4:
-                std::cout << "Returning to staff menu...\n";
-                break;
+                
             default:
                 std::cout << "Invalid choice. Please try again.\n";
         }
@@ -806,25 +938,42 @@ void Menu::filtersMenu() {
             continue;
         }
         
-        int publisherChoice, threshold;
+        int publisherChoice, pageRangeChoice;
         std::string language;
         
         switch (choice) {
             case 1:
-                std::cout << "Filter by: 1. Local Publishers, 2. Foreign Publishers: ";
+                std::cout << "Filter by publisher type:\n";
+                std::cout << "0. Local Publishers\n";
+                std::cout << "1. Foreign Publishers\n";
+                std::cout << "Enter your choice (0-1): ";
                 std::cin >> publisherChoice;
-                bookTree.filterByPublisher(publisherChoice == 1);
+                if (publisherChoice != 0 && publisherChoice != 1) {
+                    std::cout << "Invalid choice. Showing Local Publishers by default.\n";
+                    publisherChoice = 0;
+                }
+                bookTree.filterByPublisher(publisherChoice == 0);
                 break;
             case 2:
                 std::cin.ignore();
-                std::cout << "Enter language (e.g., Turkish, English): ";
+                std::cout << "Enter language (0: Turkish, 1: English): ";
                 std::getline(std::cin, language);
                 bookTree.filterByLanguage(language);
                 break;
             case 3:
-                std::cout << "Enter page count threshold (default 1000): ";
-                std::cin >> threshold;
-                bookTree.filterByPageCount(threshold);
+                std::cout << "Select page range to filter:\n";
+                std::cout << "1. 0-250 pages\n";
+                std::cout << "2. 251-500 pages\n";
+                std::cout << "3. 501-750 pages\n";
+                std::cout << "4. 751-1000 pages\n";
+                std::cout << "5. More than 1000 pages\n";
+                std::cout << "Enter your choice (1-5): ";
+                std::cin >> pageRangeChoice;
+                if (pageRangeChoice < 1 || pageRangeChoice > 5) {
+                    std::cout << "Invalid choice. Using default range (0-1000 pages).\n";
+                    pageRangeChoice = 0;
+                }
+                bookTree.filterByPageCount(pageRangeChoice);
                 break;
             case 4:
                 std::cout << "Returning to user menu...\n";
@@ -879,10 +1028,11 @@ void Menu::ratingsAndRecommendationsMenu() {
         std::cout << "\n+------------------------------------+\n";
         std::cout << "| Ratings & Recommendations (Hash)   |\n";
         std::cout << "+------------------------------------+\n";
-        std::cout << "| 1. Rate a Book                     |\n";
-        std::cout << "| 2. List Book Ratings               |\n";
-        std::cout << "| 3. Get Book Recommendations        |\n";
-        std::cout << "| 4. Return to User Menu             |\n";
+        std::cout << "| 1. Add & Rate Borrowed Books       |\n";
+        std::cout << "| 2. Rate a Book                     |\n";
+        std::cout << "| 3. List Book Ratings               |\n";
+        std::cout << "| 4. Get Book Recommendations        |\n";
+        std::cout << "| 5. Return to User Menu             |\n";
         std::cout << "+------------------------------------+\n";
         std::cout << "Enter your choice: ";
         std::cin >> choice;
@@ -895,30 +1045,136 @@ void Menu::ratingsAndRecommendationsMenu() {
         }
         
         int bookId, rating;
+        Book* book;
         
         switch (choice) {
             case 1:
-                std::cout << "Enter book ID: ";
-                std::cin >> bookId;
+                // Add borrowed books to hash table and rate them
+                if (borrowStack.isEmpty()) {
+                    std::cout << "You haven't borrowed any books yet.\n";
+                } else {
+                    // Get all borrowed books from the stack and add to hash table
+                    std::cout << "\nAdding borrowed books to hash table and rating them...\n";
+                    
+                    // We need to access the books in borrowStack
+                    // For this example, we'll use the current user's borrowed books
+                    std::string currentUserId = "U001"; // Default user
+                    
+                    int addedCount = 0;
+                    
+                    // Note: This is a simplification since we don't have direct access to the borrowed books
+                    // In a real implementation, you would iterate through all borrowed books
+                    BookNode* current = bookList.getHead();
+                    while (current != nullptr) {
+                        if (!current->data.getIsAvailable() && 
+                            current->data.getBorrowerId() == currentUserId) {
+                            // Show the book and ask for rating
+                            std::cout << "\nBook: " << current->data.getTitle() 
+                                      << " | Category: " << current->data.getCategory()
+                                      << " | ID: " << current->data.getId() << "\n";
+                            
+                            int bookRating = 0;
+                            std::cout << "Rate this book (1-5) or 0 to skip: ";
+                            if (!(std::cin >> bookRating) || bookRating < 0 || bookRating > 5) {
+                                std::cin.clear();
+                                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                                std::cout << "Invalid rating. Skipping this book.\n";
+                                continue;
+                            }
+                            
+                            // Add this book to the hash table
+                            ratingTable.insert(current->data.getId(), current->data);
+                            addedCount++;
+                            
+                            // Add rating if provided
+                            if (bookRating > 0) {
+                                ratingTable.addBookRating(current->data.getId(), bookRating);
+                            }
+                            
+                            // Try to suggest similar books immediately
+                            std::cout << "\nSuggested books in the same category (" << current->data.getCategory() << "):\n";
+                            ratingTable.recommendSimilarBooks(current->data.getId());
+                        }
+                        current = current->next;
+                    }
+                    
+                    if (addedCount == 0) {
+                        std::cout << "No borrowed books found for the current user.\n";
+                    } else {
+                        std::cout << "\nAdded and rated " << addedCount << " borrowed books.\n";
+                    }
+                }
+                break;
+                
+            case 2:
+                // Rate a book
+                std::cout << "Enter book ID to rate: ";
+                if (!(std::cin >> bookId)) {
+                    std::cin.clear();
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    std::cout << "Invalid ID. Please enter a number.\n";
+                    break;
+                }
+                
+                // Verify the book exists in the library
+                book = bookList.searchBookById(bookId);
+                if (!book) {
+                    std::cout << "Error: Book with ID " << bookId << " does not exist in the library.\n";
+                    break;
+                }
+                
+                // Show book details before rating
+                std::cout << "Book found:\n";
+                displayBookInfo(*book);
+                
                 std::cout << "Enter rating (1-5): ";
-                std::cin >> rating;
+                if (!(std::cin >> rating) || rating < 1 || rating > 5) {
+                    std::cin.clear();
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    std::cout << "Invalid rating. Please enter a number between 1 and 5.\n";
+                    break;
+                }
+                
                 ratingTable.addBookRating(bookId, rating);
                 break;
-            case 2:
+                
+            case 3:
+                // List book ratings
                 ratingTable.listBookRatings();
                 break;
-            case 3:
+                
+            case 4:
+                // Get book recommendations
                 std::cout << "Enter book ID for recommendations: ";
-                std::cin >> bookId;
+                if (!(std::cin >> bookId)) {
+                    std::cin.clear();
+                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+                    std::cout << "Invalid ID. Please enter a number.\n";
+                    break;
+                }
+                
+                // Verify the book exists
+                book = bookList.searchBookById(bookId);
+                if (!book) {
+                    std::cout << "Error: Book with ID " << bookId << " does not exist in the library.\n";
+                    break;
+                }
+                
+                // Show book details before providing recommendations
+                std::cout << "Finding recommendations for:\n";
+                displayBookInfo(*book);
+                
                 ratingTable.recommendSimilarBooks(bookId);
                 break;
-            case 4:
+                
+            case 5:
                 std::cout << "Returning to user menu...\n";
                 break;
+                
             default:
                 std::cout << "Invalid choice. Please try again.\n";
         }
-    } while (choice != 4);
+    } while (choice != 5);
 }
 
 void Menu::signUp() {

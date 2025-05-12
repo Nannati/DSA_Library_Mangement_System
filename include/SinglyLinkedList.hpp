@@ -32,4 +32,7 @@ public:
     void listOldestFiveBooks() const;
     void addDamageNoteToBook(int id, const std::string& damageNote);
     void listDamagedBooks() const;
+    
+    // Add accessor for head node
+    BookNode* getHead() const { return head; }
 };

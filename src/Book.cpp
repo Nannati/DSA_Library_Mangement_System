@@ -43,7 +43,10 @@ void Book::setPageCount(int pageCount) { this->pageCount = pageCount; }
 void Book::setPublicationDate(const std::string& publicationDate) { this->publicationDate = publicationDate; }
 void Book::setIsDamaged(bool isDamaged) { this->isDamaged = isDamaged; }
 void Book::setDamageNotes(const std::string& damageNotes) { this->damageNotes = damageNotes; }
-void Book::setPublisherType(int publisherType) { this->publisherType = publisherType; }
+void Book::setPublisherType(int publisherType) { 
+    // Enforce only valid publisher types (0: Local, 1: Foreign)
+    this->publisherType = (publisherType == 0 || publisherType == 1) ? publisherType : 0; 
+}
 void Book::setLanguage(int language) { this->language = language; }
 void Book::setCategory(const std::string& category) { this->category = category; }
 void Book::setIsAvailable(bool isAvailable) { this->isAvailable = isAvailable; }
@@ -57,8 +60,7 @@ void Book::setRating(int rating) { this->rating = (rating >= 1 && rating <= 5) ?
 std::string Book::getPublisherTypeText() const {
     switch(publisherType) {
         case 0: return "Local";
-        case 1: return "Domestic";
-        case 2: return "Foreign";
+        case 1: return "Foreign";
         default: return "Unknown";
     }
 }

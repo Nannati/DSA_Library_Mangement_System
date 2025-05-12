@@ -120,7 +120,7 @@ void Stack::listBorrowedBooks() const {
     
     std::cout << "\n--- Borrowed Books ---\n";
     std::cout << "+-------+----------------------+----------------------+----------------+-------------------+--------------------+\n";
-    std::cout << "| ID    | Title                | Author               | Publisher      | Borrower          | Borrowed Date      |\n";
+    std::cout << "| ID    | Title                | Author               | Type           | Borrower          | Borrowed Date      |\n";
     std::cout << "+-------+----------------------+----------------------+----------------+-------------------+--------------------+\n";
     
     BookStackNode* current = top;
@@ -128,7 +128,7 @@ void Stack::listBorrowedBooks() const {
         std::cout << "| " << std::left << std::setw(5) << current->data.getId() << " | "
                   << std::setw(20) << (current->data.getTitle().length() > 18 ? current->data.getTitle().substr(0, 17) + "..." : current->data.getTitle()) << " | "
                   << std::setw(20) << (current->data.getAuthor().length() > 18 ? current->data.getAuthor().substr(0, 17) + "..." : current->data.getAuthor()) << " | "
-                  << std::setw(14) << (current->data.getPublisher().length() > 12 ? current->data.getPublisher().substr(0, 11) + "..." : current->data.getPublisher()) << " | "
+                  << std::setw(14) << current->data.getPublisherTypeText() << " | "
                   << std::setw(17) << current->data.getBorrowerId() << " | "
                   << std::setw(18) << current->data.getFormattedBorrowDate() << " |\n";
         current = current->next;
@@ -230,14 +230,14 @@ void Stack::listReturnedBooks() const {
     
     std::cout << "\n--- Returned Books ---\n";
     std::cout << "+-------+----------------------+----------------------+----------------+-------------------+--------------------+--------------------+\n";
-    std::cout << "| ID    | Title                | Author               | Publisher      | Borrower          | Borrowed Date      | Returned Date      |\n";
+    std::cout << "| ID    | Title                | Author               | Type           | Borrower          | Borrowed Date      | Returned Date      |\n";
     std::cout << "+-------+----------------------+----------------------+----------------+-------------------+--------------------+--------------------+\n";
     
     for (const auto& book : returnedBooks) {
         std::cout << "| " << std::left << std::setw(5) << book.getId() << " | "
                   << std::setw(20) << (book.getTitle().length() > 18 ? book.getTitle().substr(0, 17) + "..." : book.getTitle()) << " | "
                   << std::setw(20) << (book.getAuthor().length() > 18 ? book.getAuthor().substr(0, 17) + "..." : book.getAuthor()) << " | "
-                  << std::setw(14) << (book.getPublisher().length() > 12 ? book.getPublisher().substr(0, 11) + "..." : book.getPublisher()) << " | "
+                  << std::setw(14) << book.getPublisherTypeText() << " | "
                   << std::setw(17) << book.getBorrowerId() << " | "
                   << std::setw(18) << book.getFormattedBorrowDate() << " | "
                   << std::setw(18) << book.getFormattedReturnDate() << " |\n";

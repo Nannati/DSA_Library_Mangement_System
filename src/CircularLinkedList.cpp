@@ -1,6 +1,7 @@
 #include "../include/CircularLinkedList.hpp"
 #include <iostream>
 #include <iomanip>
+#include <unordered_set>
 
 CircularBookNode::CircularBookNode(const Book& book) : data(book), next(nullptr) {}
 
@@ -49,8 +50,8 @@ void CircularLinkedList::addBook(const Book& book) {
 }
 
 void CircularLinkedList::transferFromStack(Stack& stack) {
-    if (stack.isEmpty()) {
-        std::cout << "Stack is empty. Nothing to transfer.\n";
+    if (stack.isEmpty() && stack.getReturnedBooks().empty()) {
+        std::cout << "Stack is empty and no returned books found. Nothing to transfer.\n";
         return;
     }
     
@@ -63,10 +64,22 @@ void CircularLinkedList::transferFromStack(Stack& stack) {
         transferCount++;
     }
     
+    // Also transfer returned books
+    for (const auto& book : stack.getReturnedBooks()) {
+        addBook(book);
+        transferCount++;
+    }
+    
     std::cout << transferCount << " books transferred from stack to circular list.\n";
 }
 
-void CircularLinkedList::generateBorrowedBooksReport() const {
+void CircularLinkedList::generateBorrowedBooksReport(Stack& stack) {
+    // Automatically transfer data from stack if our list is empty
+    if (isEmpty()) {
+        std::cout << "Automatically transferring data from Stack to generate report...\n";
+        transferFromStack(stack);
+    }
+    
     if (isEmpty()) {
         std::cout << "No books available for report.\n";
         return;
@@ -74,22 +87,24 @@ void CircularLinkedList::generateBorrowedBooksReport() const {
     
     std::cout << "\n--- Borrowed Books Report ---\n";
     std::cout << "+-------+----------------------+----------------------+----------------+----------------+-------------------+--------------------+\n";
-    std::cout << "| ID    | Title                | Author               | Publisher      | Type           | Borrower          | Borrowed Date      |\n";
+    std::cout << "| ID    | Title                | Author               | Type           | Language       | Borrower          | Borrowed Date      |\n";
     std::cout << "+-------+----------------------+----------------------+----------------+----------------+-------------------+--------------------+\n";
     
     CircularBookNode* current = head;
     bool foundBorrowed = false;
+    std::unordered_set<int> displayedBooks;
     
     do {
-        if (!current->data.getIsAvailable()) {
+        if (!current->data.getIsAvailable() && displayedBooks.find(current->data.getId()) == displayedBooks.end()) {
             std::cout << "| " << std::left << std::setw(5) << current->data.getId() << " | "
                       << std::setw(20) << (current->data.getTitle().length() > 18 ? current->data.getTitle().substr(0, 17) + "..." : current->data.getTitle()) << " | "
                       << std::setw(20) << (current->data.getAuthor().length() > 18 ? current->data.getAuthor().substr(0, 17) + "..." : current->data.getAuthor()) << " | "
-                      << std::setw(14) << (current->data.getPublisher().length() > 12 ? current->data.getPublisher().substr(0, 11) + "..." : current->data.getPublisher()) << " | "
                       << std::setw(14) << current->data.getPublisherTypeText() << " | "
+                      << std::setw(14) << current->data.getLanguageText() << " | "
                       << std::setw(17) << current->data.getBorrowerId() << " | "
                       << std::setw(18) << current->data.getFormattedBorrowDate() << " |\n";
             foundBorrowed = true;
+            displayedBooks.insert(current->data.getId());
         }
         current = current->next;
     } while (current != head);
@@ -101,10 +116,11 @@ void CircularLinkedList::generateBorrowedBooksReport() const {
     }
 }
 
-void CircularLinkedList::generateReturnedBooksReport() const {
+void CircularLinkedList::generateReturnedBooksReport(Stack& stack) {
+    // Automatically transfer data from stack if our list is empty
     if (isEmpty()) {
-        std::cout << "No books available for report.\n";
-        return;
+        std::cout << "Automatically transferring data from Stack to generate report...\n";
+        transferFromStack(stack);
     }
     
     std::cout << "\n--- Returned Books Report ---\n";
@@ -112,21 +128,43 @@ void CircularLinkedList::generateReturnedBooksReport() const {
     std::cout << "| ID    | Title                | Type           | Borrower          | Borrowed Date      | Returned Date      |\n";
     std::cout << "+-------+----------------------+----------------+-------------------+--------------------+--------------------+\n";
     
-    CircularBookNode* current = head;
     bool foundReturned = false;
+    std::unordered_set<int> displayedBooks;
     
-    do {
-        if (current->data.getIsAvailable() && current->data.getBorrowDate() != 0) {
-            std::cout << "| " << std::left << std::setw(5) << current->data.getId() << " | "
-                      << std::setw(20) << (current->data.getTitle().length() > 18 ? current->data.getTitle().substr(0, 17) + "..." : current->data.getTitle()) << " | "
-                      << std::setw(14) << current->data.getPublisherTypeText() << " | "
-                      << std::setw(17) << current->data.getBorrowerId() << " | "
-                      << std::setw(18) << current->data.getFormattedBorrowDate() << " | "
-                      << std::setw(18) << current->data.getFormattedReturnDate() << " |\n";
+    // First check our circular list
+    if (!isEmpty()) {
+        CircularBookNode* current = head;
+        
+        do {
+            if (current->data.getIsAvailable() && current->data.getBorrowDate() != 0 && 
+                displayedBooks.find(current->data.getId()) == displayedBooks.end()) {
+                
+                std::cout << "| " << std::left << std::setw(5) << current->data.getId() << " | "
+                          << std::setw(20) << (current->data.getTitle().length() > 18 ? current->data.getTitle().substr(0, 17) + "..." : current->data.getTitle()) << " | "
+                          << std::setw(14) << current->data.getPublisherTypeText() << " | "
+                          << std::setw(17) << current->data.getBorrowerId() << " | "
+                          << std::setw(18) << current->data.getFormattedBorrowDate() << " | "
+                          << std::setw(18) << current->data.getFormattedReturnDate() << " |\n";
+                foundReturned = true;
+                displayedBooks.insert(current->data.getId());
+            }
+            current = current->next;
+        } while (current != head);
+    }
+    
+    // Also check the stack's returned books vector directly
+    for (const auto& book : stack.getReturnedBooks()) {
+        if (displayedBooks.find(book.getId()) == displayedBooks.end()) {
+            std::cout << "| " << std::left << std::setw(5) << book.getId() << " | "
+                      << std::setw(20) << (book.getTitle().length() > 18 ? book.getTitle().substr(0, 17) + "..." : book.getTitle()) << " | "
+                      << std::setw(14) << book.getPublisherTypeText() << " | "
+                      << std::setw(17) << book.getBorrowerId() << " | "
+                      << std::setw(18) << book.getFormattedBorrowDate() << " | "
+                      << std::setw(18) << book.getFormattedReturnDate() << " |\n";
             foundReturned = true;
+            displayedBooks.insert(book.getId());
         }
-        current = current->next;
-    } while (current != head);
+    }
     
     std::cout << "+-------+----------------------+----------------+-------------------+--------------------+--------------------+\n";
     
@@ -135,36 +173,62 @@ void CircularLinkedList::generateReturnedBooksReport() const {
     }
 }
 
-void CircularLinkedList::listAvailableBooks() const {
+void CircularLinkedList::listAvailableBooks(Stack& stack) {
+    // Automatically transfer data from stack if our list is empty
     if (isEmpty()) {
-        std::cout << "No books available.\n";
-        return;
+        std::cout << "Automatically transferring data from Stack to generate report...\n";
+        transferFromStack(stack);
     }
     
+    // Also check the global book list for available books
+    extern SinglyLinkedList bookList;
+    
     std::cout << "\n--- Available Books ---\n";
-    std::cout << "+-------+----------------------+----------------------+--------+----------------+----------------+------------+-------------+\n";
-    std::cout << "| ID    | Title                | Author               | Pages  | Pub Date       | Publisher      | Type       | Language    |\n";
-    std::cout << "+-------+----------------------+----------------------+--------+----------------+----------------+------------+-------------+\n";
+    std::cout << "+-------+----------------------+----------------------+--------+----------------+----------------+-------------+\n";
+    std::cout << "| ID    | Title                | Author               | Pages  | Pub Date       | Type           | Language    |\n";
+    std::cout << "+-------+----------------------+----------------------+--------+----------------+----------------+-------------+\n";
     
-    CircularBookNode* current = head;
     bool foundAvailable = false;
+    std::unordered_set<int> displayedBooks;
     
-    do {
-        if (current->data.getIsAvailable()) {
-            std::cout << "| " << std::left << std::setw(5) << current->data.getId() << " | "
-                      << std::setw(20) << (current->data.getTitle().length() > 18 ? current->data.getTitle().substr(0, 17) + "..." : current->data.getTitle()) << " | "
-                      << std::setw(20) << (current->data.getAuthor().length() > 18 ? current->data.getAuthor().substr(0, 17) + "..." : current->data.getAuthor()) << " | "
-                      << std::setw(6) << current->data.getPageCount() << " | "
-                      << std::setw(14) << current->data.getPublicationDate() << " | "
-                      << std::setw(14) << (current->data.getPublisher().length() > 12 ? current->data.getPublisher().substr(0, 11) + "..." : current->data.getPublisher()) << " | "
-                      << std::setw(10) << current->data.getPublisherTypeText() << " | "
-                      << std::setw(11) << current->data.getLanguageText() << " |\n";
+    // Check our circular list first
+    if (!isEmpty()) {
+        CircularBookNode* current = head;
+        
+        do {
+            if (current->data.getIsAvailable() && displayedBooks.find(current->data.getId()) == displayedBooks.end()) {
+                std::cout << "| " << std::left << std::setw(5) << current->data.getId() << " | "
+                          << std::setw(20) << (current->data.getTitle().length() > 18 ? current->data.getTitle().substr(0, 17) + "..." : current->data.getTitle()) << " | "
+                          << std::setw(20) << (current->data.getAuthor().length() > 18 ? current->data.getAuthor().substr(0, 17) + "..." : current->data.getAuthor()) << " | "
+                          << std::setw(6) << current->data.getPageCount() << " | "
+                          << std::setw(14) << current->data.getPublicationDate() << " | "
+                          << std::setw(14) << current->data.getPublisherTypeText() << " | "
+                          << std::setw(11) << current->data.getLanguageText() << " |\n";
+                foundAvailable = true;
+                displayedBooks.insert(current->data.getId());
+            }
+            current = current->next;
+        } while (current != head);
+    }
+    
+    // Also check the global book list for available books
+    BookNode* bookCurrent = bookList.getHead();
+    while (bookCurrent != nullptr) {
+        if (bookCurrent->data.getIsAvailable() && displayedBooks.find(bookCurrent->data.getId()) == displayedBooks.end()) {
+            std::cout << "| " << std::left << std::setw(5) << bookCurrent->data.getId() << " | "
+                      << std::setw(20) << (bookCurrent->data.getTitle().length() > 18 ? bookCurrent->data.getTitle().substr(0, 17) + "..." : bookCurrent->data.getTitle()) << " | "
+                      << std::setw(20) << (bookCurrent->data.getAuthor().length() > 18 ? bookCurrent->data.getAuthor().substr(0, 17) + "..." : bookCurrent->data.getAuthor()) << " | "
+                      << std::setw(6) << bookCurrent->data.getPageCount() << " | "
+                      << std::setw(14) << bookCurrent->data.getPublicationDate() << " | "
+                      << std::setw(14) << bookCurrent->data.getPublisherTypeText() << " | "
+                      << std::setw(11) << bookCurrent->data.getLanguageText() << " |\n";
             foundAvailable = true;
+            displayedBooks.insert(bookCurrent->data.getId());
         }
-        current = current->next;
-    } while (current != head);
+        bookCurrent = bookCurrent->next;
+    }
     
-    std::cout << "+-------+----------------------+----------------------+--------+----------------+----------------+------------+-------------+\n";
+    std::cout << "+-------+----------------------+----------------------+--------+----------------+----------------+-------------+\n";
     
     if (!foundAvailable) {
         std::cout << "No books are currently available.\n";

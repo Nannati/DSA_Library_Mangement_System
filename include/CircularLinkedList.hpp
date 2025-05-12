@@ -24,9 +24,9 @@ public:
     
     void addBook(const Book& book);
     void transferFromStack(class Stack& stack);
-    void generateBorrowedBooksReport() const;
-    void generateReturnedBooksReport() const;
-    void listAvailableBooks() const;
+    void generateBorrowedBooksReport(class Stack& stack);
+    void generateReturnedBooksReport(class Stack& stack);
+    void listAvailableBooks(class Stack& stack);
     bool isEmpty() const;
     int getSize() const;
 };

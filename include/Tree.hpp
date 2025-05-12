@@ -31,8 +31,8 @@ public:
     void clear();
     
     // Staff Interface Methods
-    void reportBorrowDuration(int threshold = 30) const;
-    void reportByPublicationYear(int year = 1950) const;
+    void reportBorrowDuration(int threshold = 30, int filterOption = 2) const;
+    void reportByPublicationYear(int year = 1950, int filterOption = 2) const;
     void reportOldBooksLongBorrowDuration(int year = 1950, int days = 30) const;
     
     // User Interface Methods

@@ -2,24 +2,36 @@
 #include <iostream>
 #include <iomanip>
 
-// Add a helper method to display a single book in table format
+// Helper function to display book information consistently
 void displayBookInfo(const Book& book) {
-    std::cout << "\n+-------+----------------------+----------------------+--------+----------+----------------+----------------+------------+-------------+-------------+\n";
-    std::cout << "| ID    | Title                | Author               | Pages  | Year     | Pub Date       | Publisher      | Type       | Language    | Available   |\n";
-    std::cout << "+-------+----------------------+----------------------+--------+----------+----------------+----------------+------------+-------------+-------------+\n";
+    std::cout << "\n+-------+----------------------+----------------------+--------+----------------+------------+-------------+\n";
+    std::cout << "| ID    | Title                | Author               | Pages  | Pub Date       | Type       | Language    |\n";
+    std::cout << "+-------+----------------------+----------------------+--------+----------------+------------+-------------+\n";
     
     std::cout << "| " << std::left << std::setw(5) << book.getId() << " | "
               << std::setw(20) << (book.getTitle().length() > 18 ? book.getTitle().substr(0, 17) + "..." : book.getTitle()) << " | "
               << std::setw(20) << (book.getAuthor().length() > 18 ? book.getAuthor().substr(0, 17) + "..." : book.getAuthor()) << " | "
               << std::setw(6) << book.getPageCount() << " | "
-              << std::setw(8) << book.getPublicationYear() << " | "
               << std::setw(14) << book.getPublicationDate() << " | "
-              << std::setw(14) << (book.getPublisher().length() > 12 ? book.getPublisher().substr(0, 11) + "..." : book.getPublisher()) << " | "
               << std::setw(10) << book.getPublisherTypeText() << " | "
-              << std::setw(11) << book.getLanguageText() << " | "
-              << std::setw(11) << (book.getIsAvailable() ? "Yes" : "No") << " |\n";
+              << std::setw(11) << book.getLanguageText() << " |\n";
+              
+    std::cout << "+-------+----------------------+----------------------+--------+----------------+------------+-------------+\n";
     
-    std::cout << "+-------+----------------------+----------------------+--------+----------+----------------+----------------+------------+-------------+-------------+\n";
+    if (book.getIsDamaged()) {
+        std::cout << "Damage Notes: " << book.getDamageNotes() << "\n";
+    }
+    
+    std::cout << "Status: " << (book.getIsAvailable() ? "Available" : "Borrowed") << "\n";
+    
+    if (!book.getIsAvailable()) {
+        std::cout << "Borrowed by: " << book.getBorrowerId() << "\n";
+        std::cout << "Borrow Date: " << book.getFormattedBorrowDate() << "\n";
+    }
+    
+    if (book.getReturnDate() != 0) {
+        std::cout << "Return Date: " << book.getFormattedReturnDate() << "\n";
+    }
 }
 
 CommentNode::CommentNode(int bookId, const std::string& comment)
@@ -254,24 +266,23 @@ void DoublyLinkedList::displayUserCollection() const {
     }
     
     std::cout << "\n--- User Collection ---\n";
-    std::cout << "+-------+----------------------+----------------------+----------------+----------------+------------+-------------+----------+\n";
-    std::cout << "| ID    | Title                | Author               | Publisher      | Pub Date       | Type       | Language    | Status   |\n";
-    std::cout << "+-------+----------------------+----------------------+----------------+----------------+------------+-------------+----------+\n";
+    std::cout << "+-------+----------------------+----------------------+----------------+----------------+-------------+----------+\n";
+    std::cout << "| ID    | Title                | Author               | Type           | Pub Date       | Language    | Status   |\n";
+    std::cout << "+-------+----------------------+----------------------+----------------+----------------+-------------+----------+\n";
     
     UserBookNode* current = collectionHead;
     while (current != nullptr) {
         std::cout << "| " << std::left << std::setw(5) << current->data.getId() << " | "
                   << std::setw(20) << (current->data.getTitle().length() > 18 ? current->data.getTitle().substr(0, 17) + "..." : current->data.getTitle()) << " | "
                   << std::setw(20) << (current->data.getAuthor().length() > 18 ? current->data.getAuthor().substr(0, 17) + "..." : current->data.getAuthor()) << " | "
-                  << std::setw(14) << (current->data.getPublisher().length() > 12 ? current->data.getPublisher().substr(0, 11) + "..." : current->data.getPublisher()) << " | "
+                  << std::setw(14) << current->data.getPublisherTypeText() << " | "
                   << std::setw(14) << current->data.getPublicationDate() << " | "
-                  << std::setw(10) << current->data.getPublisherTypeText() << " | "
                   << std::setw(11) << current->data.getLanguageText() << " | "
                   << std::setw(8) << (current->hasRead ? "Read" : "Unread") << " |\n";
         current = current->next;
     }
     
-    std::cout << "+-------+----------------------+----------------------+----------------+----------------+------------+-------------+----------+\n";
+    std::cout << "+-------+----------------------+----------------------+----------------+----------------+-------------+----------+\n";
 }
 
 bool DoublyLinkedList::hasCollectionBeenCreated() const {

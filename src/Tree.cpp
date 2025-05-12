@@ -1,5 +1,7 @@
 #include "../include/Tree.hpp"
+#include "../include/SinglyLinkedList.hpp"
 #include <iostream>
+#include <iomanip>
 #include <ctime>
 #include <algorithm>
 #include <cmath>
@@ -53,7 +55,7 @@ void Tree::clear() {
     deleteNode(root);
 }
 
-void Tree::reportBorrowDuration(int threshold) const {
+void Tree::reportBorrowDuration(int threshold, int filterOption) const {
     std::vector<Book> books;
     inOrderTraversal(root, books);
     
@@ -62,55 +64,74 @@ void Tree::reportBorrowDuration(int threshold) const {
         return;
     }
     
-    std::cout << "\n--- Books Borrowed for " << threshold << " Days or More ---\n";
-    bool foundLongBorrow = false;
     time_t now = time(nullptr);
     
-    for (const auto& book : books) {
-        if (!book.getIsAvailable()) {
-            time_t borrowDate = book.getBorrowDate();
-            int daysBorrowed = static_cast<int>((now - borrowDate) / (60 * 60 * 24));
-            
-            if (daysBorrowed >= threshold) {
-                std::cout << "ID: " << book.getId()
-                          << " | Title: " << book.getTitle()
-                          << " | Borrower: " << book.getBorrowerId()
-                          << " | Days Borrowed: " << daysBorrowed
-                          << "\n";
-                foundLongBorrow = true;
+    // Show books borrowed for threshold days or more (filterOption = 1 or 2)
+    if (filterOption == 1 || filterOption == 2) {
+        std::cout << "\n--- Books Borrowed for " << threshold << " Days or More ---\n";
+        std::cout << "+-------+----------------------+----------------------+----------------+-------------------+\n";
+        std::cout << "| ID    | Title                | Author               | Days Borrowed  | Borrower          |\n";
+        std::cout << "+-------+----------------------+----------------------+----------------+-------------------+\n";
+        
+        bool foundLongBorrow = false;
+        
+        for (const auto& book : books) {
+            if (!book.getIsAvailable()) {
+                time_t borrowDate = book.getBorrowDate();
+                int daysBorrowed = static_cast<int>((now - borrowDate) / (60 * 60 * 24));
+                
+                if (daysBorrowed >= threshold) {
+                    std::cout << "| " << std::left << std::setw(5) << book.getId() << " | "
+                              << std::setw(20) << (book.getTitle().length() > 18 ? book.getTitle().substr(0, 17) + "..." : book.getTitle()) << " | "
+                              << std::setw(20) << (book.getAuthor().length() > 18 ? book.getAuthor().substr(0, 17) + "..." : book.getAuthor()) << " | "
+                              << std::setw(14) << daysBorrowed << " | "
+                              << std::setw(17) << book.getBorrowerId() << " |\n";
+                    foundLongBorrow = true;
+                }
             }
+        }
+        
+        std::cout << "+-------+----------------------+----------------------+----------------+-------------------+\n";
+        
+        if (!foundLongBorrow) {
+            std::cout << "No books have been borrowed for " << threshold << " days or more.\n";
         }
     }
     
-    if (!foundLongBorrow) {
-        std::cout << "No books have been borrowed for " << threshold << " days or more.\n";
-    }
-    
-    std::cout << "\n--- Books Borrowed for Less Than " << threshold << " Days ---\n";
-    bool foundShortBorrow = false;
-    
-    for (const auto& book : books) {
-        if (!book.getIsAvailable()) {
-            time_t borrowDate = book.getBorrowDate();
-            int daysBorrowed = static_cast<int>((now - borrowDate) / (60 * 60 * 24));
-            
-            if (daysBorrowed < threshold) {
-                std::cout << "ID: " << book.getId()
-                          << " | Title: " << book.getTitle()
-                          << " | Borrower: " << book.getBorrowerId()
-                          << " | Days Borrowed: " << daysBorrowed
-                          << "\n";
-                foundShortBorrow = true;
+    // Show books borrowed for less than threshold days (filterOption = 0 or 2)
+    if (filterOption == 0 || filterOption == 2) {
+        std::cout << "\n--- Books Borrowed for Less Than " << threshold << " Days ---\n";
+        std::cout << "+-------+----------------------+----------------------+----------------+-------------------+\n";
+        std::cout << "| ID    | Title                | Author               | Days Borrowed  | Borrower          |\n";
+        std::cout << "+-------+----------------------+----------------------+----------------+-------------------+\n";
+        
+        bool foundShortBorrow = false;
+        
+        for (const auto& book : books) {
+            if (!book.getIsAvailable()) {
+                time_t borrowDate = book.getBorrowDate();
+                int daysBorrowed = static_cast<int>((now - borrowDate) / (60 * 60 * 24));
+                
+                if (daysBorrowed < threshold) {
+                    std::cout << "| " << std::left << std::setw(5) << book.getId() << " | "
+                              << std::setw(20) << (book.getTitle().length() > 18 ? book.getTitle().substr(0, 17) + "..." : book.getTitle()) << " | "
+                              << std::setw(20) << (book.getAuthor().length() > 18 ? book.getAuthor().substr(0, 17) + "..." : book.getAuthor()) << " | "
+                              << std::setw(14) << daysBorrowed << " | "
+                              << std::setw(17) << book.getBorrowerId() << " |\n";
+                    foundShortBorrow = true;
+                }
             }
         }
-    }
-    
-    if (!foundShortBorrow) {
-        std::cout << "No books have been borrowed for less than " << threshold << " days.\n";
+        
+        std::cout << "+-------+----------------------+----------------------+----------------+-------------------+\n";
+        
+        if (!foundShortBorrow) {
+            std::cout << "No books have been borrowed for less than " << threshold << " days.\n";
+        }
     }
 }
 
-void Tree::reportByPublicationYear(int year) const {
+void Tree::reportByPublicationYear(int year, int filterOption) const {
     std::vector<Book> books;
     inOrderTraversal(root, books);
     
@@ -119,40 +140,72 @@ void Tree::reportByPublicationYear(int year) const {
         return;
     }
     
-    std::cout << "\n--- Books Published Before " << year << " ---\n";
-    bool foundOld = false;
-    
-    for (const auto& book : books) {
-        if (book.getPublicationYear() < year) {
-            std::cout << "ID: " << book.getId()
-                      << " | Title: " << book.getTitle()
-                      << " | Author: " << book.getAuthor()
-                      << " | Year: " << book.getPublicationYear()
-                      << "\n";
-            foundOld = true;
+    // Show books published before the specified year (filterOption = 0 or 2)
+    if (filterOption == 0 || filterOption == 2) {
+        std::cout << "\n--- Books Published Before " << year << " ---\n";
+        std::cout << "+-------+----------------------+----------------------+----------------+----------------+\n";
+        std::cout << "| ID    | Title                | Author               | Year           | Type           |\n";
+        std::cout << "+-------+----------------------+----------------------+----------------+----------------+\n";
+        
+        bool foundOld = false;
+        
+        for (const auto& book : books) {
+            // Extract year from publication date (DD-MM-YYYY)
+            std::string dateStr = book.getPublicationDate();
+            int pubYear = 0;
+            if (dateStr.length() >= 10) {
+                pubYear = std::stoi(dateStr.substr(6, 4));
+            }
+            
+            if (pubYear < year) {
+                std::cout << "| " << std::left << std::setw(5) << book.getId() << " | "
+                          << std::setw(20) << (book.getTitle().length() > 18 ? book.getTitle().substr(0, 17) + "..." : book.getTitle()) << " | "
+                          << std::setw(20) << (book.getAuthor().length() > 18 ? book.getAuthor().substr(0, 17) + "..." : book.getAuthor()) << " | "
+                          << std::setw(14) << pubYear << " | "
+                          << std::setw(14) << book.getPublisherTypeText() << " |\n";
+                foundOld = true;
+            }
+        }
+        
+        std::cout << "+-------+----------------------+----------------------+----------------+----------------+\n";
+        
+        if (!foundOld) {
+            std::cout << "No books were published before " << year << ".\n";
         }
     }
     
-    if (!foundOld) {
-        std::cout << "No books were published before " << year << ".\n";
-    }
-    
-    std::cout << "\n--- Books Published In or After " << year << " ---\n";
-    bool foundNew = false;
-    
-    for (const auto& book : books) {
-        if (book.getPublicationYear() >= year) {
-            std::cout << "ID: " << book.getId()
-                      << " | Title: " << book.getTitle()
-                      << " | Author: " << book.getAuthor()
-                      << " | Year: " << book.getPublicationYear()
-                      << "\n";
-            foundNew = true;
+    // Show books published in or after the specified year (filterOption = 1 or 2)
+    if (filterOption == 1 || filterOption == 2) {
+        std::cout << "\n--- Books Published In or After " << year << " ---\n";
+        std::cout << "+-------+----------------------+----------------------+----------------+----------------+\n";
+        std::cout << "| ID    | Title                | Author               | Year           | Type           |\n";
+        std::cout << "+-------+----------------------+----------------------+----------------+----------------+\n";
+        
+        bool foundNew = false;
+        
+        for (const auto& book : books) {
+            // Extract year from publication date (DD-MM-YYYY)
+            std::string dateStr = book.getPublicationDate();
+            int pubYear = 0;
+            if (dateStr.length() >= 10) {
+                pubYear = std::stoi(dateStr.substr(6, 4));
+            }
+            
+            if (pubYear >= year) {
+                std::cout << "| " << std::left << std::setw(5) << book.getId() << " | "
+                          << std::setw(20) << (book.getTitle().length() > 18 ? book.getTitle().substr(0, 17) + "..." : book.getTitle()) << " | "
+                          << std::setw(20) << (book.getAuthor().length() > 18 ? book.getAuthor().substr(0, 17) + "..." : book.getAuthor()) << " | "
+                          << std::setw(14) << pubYear << " | "
+                          << std::setw(14) << book.getPublisherTypeText() << " |\n";
+                foundNew = true;
+            }
         }
-    }
-    
-    if (!foundNew) {
-        std::cout << "No books were published in or after " << year << ".\n";
+        
+        std::cout << "+-------+----------------------+----------------------+----------------+----------------+\n";
+        
+        if (!foundNew) {
+            std::cout << "No books were published in or after " << year << ".\n";
+        }
     }
 }
 
@@ -170,14 +223,21 @@ void Tree::reportOldBooksLongBorrowDuration(int year, int days) const {
     time_t now = time(nullptr);
     
     for (const auto& book : books) {
-        if (!book.getIsAvailable() && book.getPublicationYear() <= year) {
+        // Extract year from publication date (DD-MM-YYYY)
+        std::string dateStr = book.getPublicationDate();
+        int pubYear = 0;
+        if (dateStr.length() >= 10) {
+            pubYear = std::stoi(dateStr.substr(6, 4));
+        }
+        
+        if (!book.getIsAvailable() && pubYear <= year) {
             time_t borrowDate = book.getBorrowDate();
             int daysBorrowed = static_cast<int>((now - borrowDate) / (60 * 60 * 24));
             
             if (daysBorrowed >= days) {
                 std::cout << "ID: " << book.getId()
                           << " | Title: " << book.getTitle()
-                          << " | Year: " << book.getPublicationYear()
+                          << " | Year: " << pubYear
                           << " | Borrower: " << book.getBorrowerId()
                           << " | Days Borrowed: " << daysBorrowed
                           << "\n";
@@ -191,60 +251,205 @@ void Tree::reportOldBooksLongBorrowDuration(int year, int days) const {
     }
 }
 
+// Forward declaration of the global bookList
+extern SinglyLinkedList bookList;
+
 void Tree::filterByPublisher(bool isLocal) const {
+    // Get books from the global book list or the tree
     std::vector<Book> books;
-    inOrderTraversal(root, books);
+    
+    // If we don't have books in the tree, try to get books from the global list
+    if (root == nullptr) {
+        BookNode* current = bookList.getHead();
+        while (current != nullptr) {
+            books.push_back(current->data);
+            current = current->next;
+        }
+    } else {
+        inOrderTraversal(root, books);
+    }
     
     if (books.empty()) {
         std::cout << "No books available to filter.\n";
         return;
     }
     
-    std::cout << "\n--- Books from " << (isLocal ? "Local" : "Foreign") << " Publishers ---\n";
+    // The isLocal parameter is true for Local (0) publishers, false for Foreign (1) publishers
+    int publisherTypeToMatch = isLocal ? 0 : 1; // 0 for Local, 1 for Foreign
+    std::string publisherTypeText = isLocal ? "Local" : "Foreign";
+    
+    std::cout << "\n--- Books from " << publisherTypeText << " Publishers ---\n";
     bool found = false;
     
     for (const auto& book : books) {
-        if ((isLocal && book.getPublisherType() == 0) || (!isLocal && book.getPublisherType() == 2)) {
+        if (book.getPublisherType() == publisherTypeToMatch) {
             std::cout << "ID: " << book.getId()
                       << " | Title: " << book.getTitle()
                       << " | Author: " << book.getAuthor()
-                      << " | Publisher: " << book.getPublisher()
                       << " | Type: " << book.getPublisherTypeText()
+                      << " | Language: " << book.getLanguageText()
+                      << " | Pages: " << book.getPageCount()
                       << "\n";
             found = true;
         }
     }
     
     if (!found) {
-        std::cout << "No books from " << (isLocal ? "local" : "foreign") << " publishers found.\n";
+        std::cout << "No books from " << publisherTypeText << " publishers found.\n";
     }
 }
 
-void Tree::filterByLanguage(const std::string& language) const {
+void Tree::filterByLanguage(const std::string& languageInput) const {
+    // Get books from the global book list or the tree
     std::vector<Book> books;
-    inOrderTraversal(root, books);
+    
+    // If we don't have books in the tree, try to get books from the global list
+    if (root == nullptr) {
+        BookNode* current = bookList.getHead();
+        while (current != nullptr) {
+            books.push_back(current->data);
+            current = current->next;
+        }
+    } else {
+        inOrderTraversal(root, books);
+    }
     
     if (books.empty()) {
         std::cout << "No books available to filter.\n";
         return;
     }
     
-    std::cout << "\n--- Books in " << language << " Language ---\n";
-    bool found = false;
+    // Check if input is a number (0 or 1) or a language name
+    int languageCode = -1;
+    try {
+        languageCode = std::stoi(languageInput);
+    } catch (const std::exception&) {
+        // Not a number, assume it's a language name
+    }
     
-    for (const auto& book : books) {
-        std::string bookLanguage = book.getLanguageText();
-        std::string inputLanguage = language;
+    bool found = false;
+    std::string languageToFind;
+    
+    if (languageCode == 0 || languageCode == 1) {
+        // Use language code (0 for Turkish, 1 for English)
+        std::cout << "\n--- Books in " << (languageCode == 0 ? "Turkish" : "English") << " Language ---\n";
         
-        std::transform(bookLanguage.begin(), bookLanguage.end(), bookLanguage.begin(), 
-            [](unsigned char c){ return std::tolower(c); });
+        for (const auto& book : books) {
+            if (book.getLanguage() == languageCode) {
+                std::cout << "ID: " << book.getId()
+                          << " | Title: " << book.getTitle()
+                          << " | Author: " << book.getAuthor()
+                          << " | Language: " << book.getLanguageText()
+                          << " | Type: " << book.getPublisherTypeText()
+                          << " | Pages: " << book.getPageCount()
+                          << "\n";
+                found = true;
+            }
+        }
+        
+        if (!found) {
+            std::cout << "No books in " << (languageCode == 0 ? "Turkish" : "English") << " language found.\n";
+        }
+    } else {
+        // Use language name string comparison
+        std::string inputLanguage = languageInput;
         std::transform(inputLanguage.begin(), inputLanguage.end(), inputLanguage.begin(), 
             [](unsigned char c){ return std::tolower(c); });
         
-        if (bookLanguage == inputLanguage) {
+        std::cout << "\n--- Books in " << languageInput << " Language ---\n";
+        
+        for (const auto& book : books) {
+            std::string bookLanguage = book.getLanguageText();
+            std::transform(bookLanguage.begin(), bookLanguage.end(), bookLanguage.begin(), 
+                [](unsigned char c){ return std::tolower(c); });
+            
+            if (bookLanguage == inputLanguage) {
+                std::cout << "ID: " << book.getId()
+                          << " | Title: " << book.getTitle()
+                          << " | Author: " << book.getAuthor()
+                          << " | Language: " << book.getLanguageText()
+                          << " | Type: " << book.getPublisherTypeText()
+                          << " | Pages: " << book.getPageCount()
+                          << "\n";
+                found = true;
+            }
+        }
+        
+        if (!found) {
+            std::cout << "No books in " << languageInput << " language found.\n";
+        }
+    }
+}
+
+void Tree::filterByPageCount(int option) const {
+    // Get books from the global book list or the tree
+    std::vector<Book> books;
+    
+    // If we don't have books in the tree, try to get books from the global list
+    if (root == nullptr) {
+        BookNode* current = bookList.getHead();
+        while (current != nullptr) {
+            books.push_back(current->data);
+            current = current->next;
+        }
+    } else {
+        inOrderTraversal(root, books);
+    }
+    
+    if (books.empty()) {
+        std::cout << "No books available to filter.\n";
+        return;
+    }
+    
+    int minPages = 0;
+    int maxPages = std::numeric_limits<int>::max();
+    std::string rangeDescription;
+    
+    // Handle page count range options
+    switch (option) {
+        case 1: // 0-250 pages
+            minPages = 0;
+            maxPages = 250;
+            rangeDescription = "0-250";
+            break;
+        case 2: // 251-500 pages
+            minPages = 251;
+            maxPages = 500;
+            rangeDescription = "251-500";
+            break;
+        case 3: // 501-750 pages
+            minPages = 501;
+            maxPages = 750;
+            rangeDescription = "501-750";
+            break;
+        case 4: // 751-1000 pages
+            minPages = 751;
+            maxPages = 1000;
+            rangeDescription = "751-1000";
+            break;
+        case 5: // More than 1000 pages
+            minPages = 1001;
+            maxPages = std::numeric_limits<int>::max();
+            rangeDescription = "More than 1000";
+            break;
+        default:
+            minPages = 0;
+            maxPages = 1000;
+            rangeDescription = "0-1000";
+            break;
+    }
+    
+    std::cout << "\n--- Books with " << rangeDescription << " Pages ---\n";
+    bool found = false;
+    
+    for (const auto& book : books) {
+        int pages = book.getPageCount();
+        if (pages >= minPages && pages <= maxPages) {
             std::cout << "ID: " << book.getId()
                       << " | Title: " << book.getTitle()
                       << " | Author: " << book.getAuthor()
+                      << " | Pages: " << book.getPageCount()
+                      << " | Type: " << book.getPublisherTypeText()
                       << " | Language: " << book.getLanguageText()
                       << "\n";
             found = true;
@@ -252,52 +457,6 @@ void Tree::filterByLanguage(const std::string& language) const {
     }
     
     if (!found) {
-        std::cout << "No books in " << language << " language found.\n";
-    }
-}
-
-void Tree::filterByPageCount(int threshold) const {
-    std::vector<Book> books;
-    inOrderTraversal(root, books);
-    
-    if (books.empty()) {
-        std::cout << "No books available to filter.\n";
-        return;
-    }
-    
-    std::cout << "\n--- Books with Less Than " << threshold << " Pages ---\n";
-    bool foundSmall = false;
-    
-    for (const auto& book : books) {
-        if (book.getPageCount() < threshold) {
-            std::cout << "ID: " << book.getId()
-                      << " | Title: " << book.getTitle()
-                      << " | Author: " << book.getAuthor()
-                      << " | Pages: " << book.getPageCount()
-                      << "\n";
-            foundSmall = true;
-        }
-    }
-    
-    if (!foundSmall) {
-        std::cout << "No books with less than " << threshold << " pages found.\n";
-    }
-    
-    std::cout << "\n--- Books with " << threshold << " or More Pages ---\n";
-    bool foundLarge = false;
-    
-    for (const auto& book : books) {
-        if (book.getPageCount() >= threshold) {
-            std::cout << "ID: " << book.getId()
-                      << " | Title: " << book.getTitle()
-                      << " | Author: " << book.getAuthor()
-                      << " | Pages: " << book.getPageCount()
-                      << "\n";
-            foundLarge = true;
-        }
-    }
-    
-    if (!foundLarge) {
-        std::cout << "No books with " << threshold << " or more pages found.\n";
+        std::cout << "No books with " << rangeDescription << " pages found.\n";
     }
 }

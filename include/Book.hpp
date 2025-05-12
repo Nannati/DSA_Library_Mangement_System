@@ -12,7 +12,7 @@ private:
     std::string publicationDate; // Full publication date (DD-MM-YYYY)
     bool isDamaged;         // Damage status
     std::string damageNotes; // Notes about damage
-    int publisherType;      // 0: local, 1: domestic, 2: foreign
+    int publisherType;      // 0: Local, 1: Foreign
     int language;           // 0: Turkish, 1: English
     std::string category;   // Book category/genre
     bool isAvailable;       // Available for borrowing

@@ -3,8 +3,8 @@
 #include "SinglyLinkedList.hpp"
 #include "DoublyLinkedList.hpp"
 #include "CircularLinkedList.hpp"
-#include "Stack.hpp"
 #include "Queue.hpp"
+#include "Stack.hpp"
 #include "Tree.hpp"
 #include "HashTable.hpp"
 #include "User.hpp"
@@ -15,23 +15,21 @@ extern SinglyLinkedList bookList;
 
 class Menu {
 private:
+    std::vector<User> users;
+    // Data structures as class members
     DoublyLinkedList userList;
-    Stack borrowStack;
     CircularLinkedList reportList;
     Queue requestQueue;
+    Stack borrowStack;
     Tree bookTree;
     HashTable ratingTable;
-    std::vector<User> users;
     
-public:
-    Menu();
-    ~Menu();
+    bool login(const std::string& requiredRole);
+    void signUp();
     
-    void showMainMenu();
+    // Menu modules
     void showStaffMenu();
     void showUserMenu();
-    
-    // Sub-menus
     void bookManagementMenu();
     void commentsAndCollectionMenu();
     void reportsMenu();
@@ -43,7 +41,11 @@ public:
     void ratingsMenu();
     void ratingsAndRecommendationsMenu();
     
-    // User management
-    void signUp();
-    bool login(const std::string& requiredRole);
+    // Method to initialize mock data
+    void initializeMockData();
+    
+public:
+    Menu();
+    ~Menu();
+    void showMainMenu();
 };

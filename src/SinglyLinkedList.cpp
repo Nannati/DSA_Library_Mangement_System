@@ -219,10 +219,32 @@ void SinglyLinkedList::listOldestFiveBooks() const {
         current = current->next;
     }
     
-    // Sort the vector by publication year (oldest first)
+    // Sort the vector by publication date (oldest first)
+    // Format is DD-MM-YYYY so we can sort lexicographically by reversing the date parts
     std::sort(books.begin(), books.end(), 
               [](const Book& a, const Book& b) {
-                  return a.getPublicationYear() < b.getPublicationYear();
+                  // Extract dates in format DD-MM-YYYY
+                  std::string dateA = a.getPublicationDate();
+                  std::string dateB = b.getPublicationDate();
+                  
+                  // Simple approach: convert to YYYY-MM-DD for proper string comparison
+                  if (dateA.length() >= 10 && dateB.length() >= 10) {
+                      std::string yearA = dateA.substr(6, 4);
+                      std::string monthA = dateA.substr(3, 2);
+                      std::string dayA = dateA.substr(0, 2);
+                      
+                      std::string yearB = dateB.substr(6, 4);
+                      std::string monthB = dateB.substr(3, 2);
+                      std::string dayB = dateB.substr(0, 2);
+                      
+                      std::string sortableA = yearA + "-" + monthA + "-" + dayA;
+                      std::string sortableB = yearB + "-" + monthB + "-" + dayB;
+                      
+                      return sortableA < sortableB;
+                  }
+                  
+                  // Fallback to direct string comparison if date formats are invalid
+                  return dateA < dateB;
               });
     
     // Display the oldest 5 books (or fewer if there are less than 5)
