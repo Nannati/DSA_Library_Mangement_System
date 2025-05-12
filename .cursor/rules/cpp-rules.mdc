@@ -24,7 +24,7 @@ alwaysApply: false
 - Use PascalCase for classes and structures.
 - Use camelCase for variables, functions, and methods.
 - Use ALL_CAPS for constants and macros.
-- Use snake_case for file and directory names.
+- Use snake_case for file and directory names. 
 - Use UPPERCASE for environment variables.
 - Avoid magic numbers and define constants.
 - Start each function with a verb.

@@ -1,3 +1,6 @@
+#Run the program with mingw32-make
+RUN-COMMAND = mingw32-make
+
 # Compiler and flags
 CXX = g++
 CXXFLAGS = -I ./include/
