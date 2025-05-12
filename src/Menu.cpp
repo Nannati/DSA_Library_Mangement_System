@@ -24,9 +24,9 @@ void Menu::initializeMockData() {
     users.push_back(staffUser);
     users.push_back(regularUser);
     
-    std::cout << "Mock users created:\n";
-    std::cout << "1. Staff User - ID: S001, Username: mahi, Password: mahi\n";
-    std::cout << "2. Regular User - ID: U001, Username: mahi, Password: mahi\n\n";
+    //std::cout << "Mock users created:\n";
+    //std::cout << "1. Staff User - ID: S001, Username: mahi, Password: mahi\n";
+    //std::cout << "2. Regular User - ID: U001, Username: mahi, Password: mahi\n\n";
     
     // Add 5 mock books
     Book book1(1, "The Great Gatsby", "F. Scott Fitzgerald", 180, "10-04-1925", 1, 1, "Classic"); // Foreign publisher (1)

@@ -1,8 +1,8 @@
 #pragma once
 
+#include "Book.hpp"
 #include <string>
 #include <vector>
-#include "Book.hpp"
 
 class User {
 private:

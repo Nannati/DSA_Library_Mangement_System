@@ -219,6 +219,10 @@ void Tree::reportOldBooksLongBorrowDuration(int year, int days) const {
     }
     
     std::cout << "\n--- Old Books (" << year << " or earlier) with Long Borrow Duration (" << days << "+ days) ---\n";
+    std::cout << "+-------+----------------------+----------------------+----------------+----------------+-------------------+\n";
+    std::cout << "| ID    | Title                | Author               | Year           | Days Borrowed  | Borrower          |\n";
+    std::cout << "+-------+----------------------+----------------------+----------------+----------------+-------------------+\n";
+    
     bool found = false;
     time_t now = time(nullptr);
     
@@ -235,16 +239,18 @@ void Tree::reportOldBooksLongBorrowDuration(int year, int days) const {
             int daysBorrowed = static_cast<int>((now - borrowDate) / (60 * 60 * 24));
             
             if (daysBorrowed >= days) {
-                std::cout << "ID: " << book.getId()
-                          << " | Title: " << book.getTitle()
-                          << " | Year: " << pubYear
-                          << " | Borrower: " << book.getBorrowerId()
-                          << " | Days Borrowed: " << daysBorrowed
-                          << "\n";
+                std::cout << "| " << std::left << std::setw(5) << book.getId() << " | "
+                          << std::setw(20) << (book.getTitle().length() > 18 ? book.getTitle().substr(0, 17) + "..." : book.getTitle()) << " | "
+                          << std::setw(20) << (book.getAuthor().length() > 18 ? book.getAuthor().substr(0, 17) + "..." : book.getAuthor()) << " | "
+                          << std::setw(14) << pubYear << " | "
+                          << std::setw(14) << daysBorrowed << " | "
+                          << std::setw(17) << book.getBorrowerId() << " |\n";
                 found = true;
             }
         }
     }
+    
+    std::cout << "+-------+----------------------+----------------------+----------------+----------------+-------------------+\n";
     
     if (!found) {
         std::cout << "No old books have been borrowed for " << days << " days or more.\n";

@@ -52,7 +52,6 @@ void SinglyLinkedList::addBook(const Book& newBook) {
     }
     
     size++;
-    std::cout << "Book added successfully!\n";
 }
 
 void SinglyLinkedList::editBookByTitle(const std::string& title, const Book& updatedBook) {
