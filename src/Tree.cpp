@@ -204,7 +204,7 @@ void Tree::reportByPublicationYear(int year, int filterOption) const {
         std::cout << "+-------+----------------------+----------------------+----------------+----------------+\n";
         
         if (!foundNew) {
-            std::cout << "No books were published in or after " << year << ".\n";
+            std::cout << "No books were published in or after the year " << year << ".\n";
         }
     }
 }
